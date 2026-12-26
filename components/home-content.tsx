@@ -111,7 +111,7 @@ export function HomeContent({ featuredItems }: HomeContentProps) {
             </div>
 
             {/* Featured Items Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5 sm:gap-6">
               {featuredItems.length === 0 ? (
                 <div className="col-span-full text-center py-12">
                   <div className="font-mono text-muted-foreground">NO FEATURED ITEMS</div>

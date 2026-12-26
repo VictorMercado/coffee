@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/lib/client/cart-store";
 import { useSettings } from "@/lib/settings-store";
@@ -37,7 +37,7 @@ export function MenuItemCard({ item }: { item: MenuItem; }) {
 
   return (
     <Link href={`/menu/${item.id}`} className="hover:text-primary transition-colors">
-      <div className="flex flex-col h-full group bg-card border border-border hover:border-primary transition-colors">
+      <div className="flex flex-col h-full group sm:bg-card sm:border sm:border-border sm:hover:border-primary transition-colors">
         {/* Image with retro styling */}
         <div className="aspect-square bg-muted relative overflow-hidden">
           {item.imagePath ? (
@@ -59,11 +59,11 @@ export function MenuItemCard({ item }: { item: MenuItem; }) {
           <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(0,0,0,0.1)_2px,rgba(0,0,0,0.1)_4px)] pointer-events-none" />
           {/* Tags */}
           {item.tags && item.tags.length > 0 && (
-            <div className="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex flex-wrap gap-1 sm:gap-2">
+            <div className="absolute top-3 left-3 right-3 hidden sm:flex flex-wrap gap-2">
               {item.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-1.5 sm:px-2 py-0.5 bg-primary text-primary-foreground font-mono text-[9px] sm:text-[10px] tracking-wider uppercase"
+                  className="px-2 py-0.5 bg-primary text-primary-foreground font-mono text-[10px] tracking-wider uppercase"
                 >
                   {tag}
                 </span>
@@ -71,27 +71,39 @@ export function MenuItemCard({ item }: { item: MenuItem; }) {
             </div>
           )}
         </div>
+        {/* Mobile: name only, customization happens on the drink page */}
+        <div className="flex sm:hidden items-start justify-between gap-2 pt-2 pb-3">
+          <h3 className="min-w-0 pt-1 font-mono text-foreground text-xs uppercase wrap-anywhere">
+            {item.name}
+          </h3>
+          <span
+            aria-hidden="true"
+            className="flex h-6 w-6 shrink-0 items-center justify-center border border-primary text-primary"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </span>
+        </div>
         {/* Content */}
-        <div className="grow flex flex-col justify-between p-3 sm:p-4 space-y-3 sm:space-y-4">
+        <div className="grow hidden sm:flex flex-col justify-between p-4 space-y-4">
           <div className="flex flex-col justify-between space-y-2">
-            <div className="flex flex-col sm:flex-row items-start justify-between gap-1 sm:gap-2">
-              <h3 className="font-mono text-foreground text-xs sm:text-sm tracking-normal sm:tracking-wider uppercase wrap-anywhere">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="font-mono text-foreground text-sm tracking-wider uppercase">
                 {item.name}
               </h3>
               {settings?.pricingEnabled && (
-                <span className="font-mono text-primary text-sm sm:text-lg">
+                <span className="font-mono text-primary text-lg">
                   ${finalPrice.toFixed(2)}
                 </span>
               )}
             </div>
-            <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2 sm:line-clamp-none">
+            <p className="text-muted-foreground text-xs leading-relaxed">
               {item.description}
             </p>
           </div>
           {/* Size selector - only for items with active sizes */}
-          <div className="space-y-3 sm:space-y-4">
+          <div className="space-y-4">
             {availableSizes.length > 0 && (
-              <div className="flex gap-1 sm:gap-2">
+              <div className="flex gap-2">
                 {availableSizes.map((size) => (
                   <button
                     key={size.id}
@@ -120,8 +132,8 @@ export function MenuItemCard({ item }: { item: MenuItem; }) {
               }}
               className="w-full bg-transparent border border-primary text-primary hover:bg-primary hover:text-primary-foreground font-mono tracking-wider transition-colors"
             >
-              <Plus className="w-4 h-4 sm:mr-2" />
-              ADD<span className="hidden sm:inline"> TO ORDER</span>
+              <Plus className="w-4 h-4 mr-2" />
+              ADD TO ORDER
             </Button>
           </div>
         </div>

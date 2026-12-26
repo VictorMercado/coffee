@@ -93,7 +93,7 @@ export function MenuContent({ menuItems, categories }: MenuContentProps) {
             />
 
             {/* Menu Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 mt-8">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-5 sm:gap-6 mt-8">
               {filteredItems.length === 0 ? (
                 <div className="col-span-full text-center py-12">
                   <div className="font-mono text-muted-foreground">NO ITEMS FOUND</div>
