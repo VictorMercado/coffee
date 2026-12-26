@@ -46,12 +46,12 @@ export function MenuItemCard({ item }: { item: MenuItem; }) {
               alt={item.name}
               fill
               className="object-cover"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              sizes="(max-width: 1024px) 50vw, 25vw"
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-24 h-24 border-2 border-border flex items-center justify-center">
-                <span className="font-mono text-4xl text-muted-foreground">☕</span>
+              <div className="w-16 h-16 sm:w-24 sm:h-24 border-2 border-border flex items-center justify-center">
+                <span className="font-mono text-2xl sm:text-4xl text-muted-foreground">☕</span>
               </div>
             </div>
           )}
@@ -59,11 +59,11 @@ export function MenuItemCard({ item }: { item: MenuItem; }) {
           <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(0,0,0,0.1)_2px,rgba(0,0,0,0.1)_4px)] pointer-events-none" />
           {/* Tags */}
           {item.tags && item.tags.length > 0 && (
-            <div className="absolute top-3 left-3 flex gap-2">
+            <div className="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 flex flex-wrap gap-1 sm:gap-2">
               {item.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-2 py-0.5 bg-primary text-primary-foreground font-mono text-[10px] tracking-wider uppercase"
+                  className="px-1.5 sm:px-2 py-0.5 bg-primary text-primary-foreground font-mono text-[9px] sm:text-[10px] tracking-wider uppercase"
                 >
                   {tag}
                 </span>
@@ -72,26 +72,26 @@ export function MenuItemCard({ item }: { item: MenuItem; }) {
           )}
         </div>
         {/* Content */}
-        <div className="grow flex flex-col justify-between p-4 space-y-4">
+        <div className="grow flex flex-col justify-between p-3 sm:p-4 space-y-3 sm:space-y-4">
           <div className="flex flex-col justify-between space-y-2">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="font-mono text-foreground text-sm tracking-wider uppercase">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-1 sm:gap-2">
+              <h3 className="font-mono text-foreground text-xs sm:text-sm tracking-normal sm:tracking-wider uppercase wrap-anywhere">
                 {item.name}
               </h3>
               {settings?.pricingEnabled && (
-                <span className="font-mono text-primary text-lg">
+                <span className="font-mono text-primary text-sm sm:text-lg">
                   ${finalPrice.toFixed(2)}
                 </span>
               )}
             </div>
-            <p className="text-muted-foreground text-xs leading-relaxed">
+            <p className="text-muted-foreground text-xs leading-relaxed line-clamp-2 sm:line-clamp-none">
               {item.description}
             </p>
           </div>
           {/* Size selector - only for items with active sizes */}
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {availableSizes.length > 0 && (
-              <div className="flex gap-2">
+              <div className="flex gap-1 sm:gap-2">
                 {availableSizes.map((size) => (
                   <button
                     key={size.id}
@@ -120,8 +120,8 @@ export function MenuItemCard({ item }: { item: MenuItem; }) {
               }}
               className="w-full bg-transparent border border-primary text-primary hover:bg-primary hover:text-primary-foreground font-mono tracking-wider transition-colors"
             >
-              <Plus className="w-4 h-4 mr-2" />
-              ADD TO ORDER
+              <Plus className="w-4 h-4 sm:mr-2" />
+              ADD<span className="hidden sm:inline"> TO ORDER</span>
             </Button>
           </div>
         </div>
