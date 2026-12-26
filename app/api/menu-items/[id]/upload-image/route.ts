@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { checkAdminAuth } from "@/lib/server/auth-helper";
@@ -58,6 +59,9 @@ export async function POST(
 
     // Update database
     await MenuItemRepo.updateMenuItemImage(id, imagePath);
+
+    // The home page caches featured items for an hour
+    revalidatePath("/");
 
     return NextResponse.json({ imagePath });
   } catch (error) {

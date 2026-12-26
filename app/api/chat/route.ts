@@ -1,6 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { streamText, convertToModelMessages, stepCountIs } from "ai";
 import { z } from "zod";
+import { checkAdminAuth } from "@/lib/server/auth-helper";
 import { revalidatePath } from "next/cache";
 import * as MenuItemRepo from "@/lib/server/repo/menu-item";
 import * as IngredientRepo from "@/lib/server/repo/ingredient";
@@ -9,6 +10,11 @@ import * as SizeRepo from "@/lib/server/repo/size";
 import * as RecipeStepRepo from "@/lib/server/repo/recipe-step";
 
 export async function POST(req: Request) {
+  const authResult = await checkAdminAuth();
+  if (!authResult.authorized) {
+    return Response.json({ error: authResult.error }, { status: 401 });
+  }
+
   const { messages } = await req.json();
 
   const result = streamText({

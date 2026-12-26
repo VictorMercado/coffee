@@ -1,18 +1,28 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Image from "next/image"
 import { Upload, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 interface ImageUploadProps {
   currentImage?: string | null
+  /** The selected but not yet saved image, if any. */
+  file: File | null
   onImageChange: (file: File | null) => void
 }
 
-export function ImageUpload({ currentImage, onImageChange }: ImageUploadProps) {
+export function ImageUpload({ currentImage, file: selectedFile, onImageChange }: ImageUploadProps) {
   const [preview, setPreview] = useState<string | null>(currentImage || null)
   const [isDragging, setIsDragging] = useState(false)
+
+  // Follow the selected file, which can also be set from outside (AI generation)
+  useEffect(() => {
+    if (!selectedFile) return
+    const url = URL.createObjectURL(selectedFile)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [selectedFile])
 
   const handleFileChange = (file: File | null) => {
     if (file) {
@@ -21,11 +31,6 @@ export function ImageUpload({ currentImage, onImageChange }: ImageUploadProps) {
         return
       }
 
-      const reader = new FileReader()
-      reader.onloadend = () => {
-        setPreview(reader.result as string)
-      }
-      reader.readAsDataURL(file)
       onImageChange(file)
     } else {
       setPreview(null)

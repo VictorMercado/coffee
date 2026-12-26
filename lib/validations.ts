@@ -98,6 +98,16 @@ export const menuItemRequestSchema = z.object({
   recipeSteps: z.array(recipeStepRequestSchema).default([]),
 });
 
+export const generateImageRequestSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(200),
+  description: z.string().trim().max(2000).default(""),
+  category: z.string().trim().max(100).optional(),
+  ingredients: z.array(z.string().trim().min(1).max(200)).max(50).default([]),
+  instructions: z.string().trim().max(500).default(""),
+});
+
+export type GenerateImageInput = z.infer<typeof generateImageRequestSchema>;
+
 // --- Orders ---
 
 export const orderItemRequestSchema = z.object({

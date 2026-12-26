@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ImageUpload } from "../image-upload";
+import { ImageGenerator } from "../image-generator";
 import { RecipeStepsEditor, RecipeStep } from "../recipe-steps-editor";
 import { IngredientSelector, SelectedIngredient } from "../ingredient-selector";
 import { TagSelector } from "../tag-selector";
@@ -74,6 +75,9 @@ export function MenuItemForm({
     initialData?.sortOrder?.toString() || "0"
   );
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [savedImagePath, setSavedImagePath] = useState<string | null>(
+    initialData?.imagePath ?? null
+  );
   const [selectedSizeIds, setSelectedSizeIds] = useState<string[]>(
     initialData?.sizes?.map((s: any) => s.sizeId || s.id).filter(Boolean) || []
   );
@@ -114,15 +118,32 @@ export function MenuItemForm({
         ? await updateMenuItem(menuItemId, data)
         : await createMenuItem(data);
 
-      if (imageFile) {
-        await uploadMenuItemImage(savedItem.id, imageFile);
-      }
-
-      return savedItem;
+      if (!imageFile) return null;
+      const { imagePath } = await uploadMenuItemImage(savedItem.id, imageFile);
+      return imagePath;
     },
-    onSuccess: () => {
+    onSuccess: (imagePath) => {
+      if (imagePath) {
+        setSavedImagePath(imagePath);
+        setImageFile(null);
+      }
       queryClient.invalidateQueries({ queryKey: ["menuItems"] });
       toast.success("Menu item saved successfully");
+    },
+    onError: (error: Error) => {
+      toast.error(`Error:\n${error.message}`);
+    },
+  });
+
+  // Saves just the image, without submitting the rest of the form
+  const saveImageMutation = useMutation({
+    mutationFn: ({ id, file }: { id: string; file: File; }) =>
+      uploadMenuItemImage(id, file),
+    onSuccess: ({ imagePath }) => {
+      setSavedImagePath(imagePath);
+      setImageFile(null);
+      queryClient.invalidateQueries({ queryKey: ["menuItems"] });
+      toast.success("Image saved");
     },
     onError: (error: Error) => {
       toast.error(`Error:\n${error.message}`);
@@ -290,10 +311,47 @@ export function MenuItemForm({
       {/* Image Upload */}
       <div className="space-y-4 border border-border bg-card p-6">
         <h3 className="font-mono text-lg text-primary">IMAGE</h3>
-        <ImageUpload
-          currentImage={initialData?.imagePath}
-          onImageChange={setImageFile}
-        />
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-3">
+            <ImageUpload
+              key={savedImagePath}
+              currentImage={savedImagePath}
+              file={imageFile}
+              onImageChange={setImageFile}
+            />
+            {imageFile && (
+              <div className="flex flex-wrap items-center gap-3">
+                {menuItemId && (
+                  <Button
+                    type="button"
+                    disabled={saveImageMutation.isPending || saveMutation.isPending}
+                    onClick={() =>
+                      saveImageMutation.mutate({ id: menuItemId, file: imageFile })
+                    }
+                    className="bg-primary font-mono text-background hover:bg-primary/80"
+                  >
+                    {saveImageMutation.isPending ? "SAVING..." : "SAVE IMAGE"}
+                  </Button>
+                )}
+                <p className="font-mono text-xs text-muted-foreground">
+                  {menuItemId
+                    ? "Not saved yet."
+                    : "Saved when you create the item."}
+                </p>
+              </div>
+            )}
+          </div>
+          <ImageGenerator
+            name={name}
+            description={description}
+            category={selectedCategory?.name}
+            ingredients={selectedIngredients
+              .map((ing) => availableIngredients.find((a) => a.id === ing.ingredientId)?.name)
+              .filter((n): n is string => Boolean(n))}
+            disabled={saveImageMutation.isPending || saveMutation.isPending}
+            onGenerated={setImageFile}
+          />
+        </div>
       </div>
 
       {/* Sizes - Hide for pastries */}
